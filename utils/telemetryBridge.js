@@ -504,13 +504,15 @@ function initTelemetryBridge() {
             addField('operator_role', data.operator_role);
             addField('operator_division', data.operator_division);
 
+            const isTripActiveOrEnding = effectiveTripStatus === 'on_trip' || (prevState.lastStatus === 'on_trip' && effectiveTripStatus === 'end_trip');
+
             addField('trip_id', data.trip_id ?? nextState.activeTripTag ?? prevState.activeTripTag);
             addField('status_trip', statusTripLabel);
-            addField('lokasi_awal', lokasiAwal);
-            addField('lokasi_akhir', lokasiAkhir);
+            addField('lokasi_awal', isTripActiveOrEnding ? (prevState.startLokasiAwal || lokasiAwal) : lokasiAwal);
+            addField('lokasi_akhir', isTripActiveOrEnding ? (prevState.tripLastLokasiAkhir || lokasiAkhir) : lokasiAkhir);
             addField('geofence', data.geofence?.name);
-            addField('jenis_muatan', jenisMuatan);
-            addField('payload_type', data.payload_type ?? jenisMuatan);
+            addField('jenis_muatan', isTripActiveOrEnding ? (prevState.startJenisMuatan || jenisMuatan) : jenisMuatan);
+            addField('payload_type', isTripActiveOrEnding ? (prevState.startJenisMuatan || (data.payload_type ?? jenisMuatan)) : (data.payload_type ?? jenisMuatan));
             addField('payload_status', data.payload_status);
 
             addField('esp_v_batt', data.esp_v_batt ?? data.battery?.esp_v);
